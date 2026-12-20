@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FastConvert — Feet to cm, Celsius to Fahrenheit & BMI Calculator</title>
+  <meta name="description" content="Free all-in-one converter and calculator: instantly convert Feet & Inches to cm, Celsius to Fahrenheit, and calculate your BMI with visual scale indicators." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1b2232;
+      --border: #263044;
+      --text: #e6ecf5;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --under: #38bdf8;
+      --normal: #22c55e;
+      --over: #f59e0b;
+      --obese: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .logo-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 12px 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: none;
+    }
+
+    .card.active {
+      display: block;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 13px 46px 13px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--accent);
+    }
+
+    .unit-tag {
+      position: absolute;
+      right: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* Result Box */
+    .result-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .result-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .result-value {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .result-sub {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Unit Switch inside BMI */
+    .mini-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      margin-bottom: 16px;
+    }
+
+    .mini-btn {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    /* BMI Scale Bar */
+    .scale-wrap {
+      margin-top: 14px;
+    }
+
+    .scale-bar {
+      display: grid;
+      grid-template-columns: 18.5fr 6.5fr 5fr 10fr;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .seg-under { background: var(--under); }
+    .seg-normal { background: var(--normal); }
+    .seg-over { background: var(--over); }
+    .seg-obese { background: var(--obese); }
+
+    .scale-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Quick Reference Table */
+    .ref-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 22px 0 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+      .result-value {
+        font-size: 1.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="logo-dot"></span>
+        <h1>FastConvert</h1>
+      </div>
+      <p>Instant Feet to cm converter, Celsius to Fahrenheit converter, and BMI calculator—all in one clean, fast tool.</p>
+    </header>
+
+    <nav class="tabs" aria-label="Calculators">
+      <button class="tab-btn active" data-tab="height">Feet &amp; Inches ↔ cm</button>
+      <button class="tab-btn" data-tab="temp">Celsius ↔ Fahrenheit</button>
+      <button class="tab-btn" data-tab="bmi">BMI Calculator</button>
+    </nav>
+
+    <!-- HEIGHT CONVERTER -->
+    <section id="tab-height" class="card active">
+      <h2>Feet &amp; Inches to cm Converter</h2>
+      <p class="card-desc">Type in either box to convert height instantly between imperial (ft/in) and metric (cm).</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="ftInput">Feet</label>
+          <div class="input-wrap">
+            <input id="ftInput" type="number" step="1" min="0" value="5" />
+            <span class="unit-tag">ft</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="inInput">Inches</label>
+          <div class="input-wrap">
+            <input id="inInput" type="number" step="0.1" min="0" value="10" />
+            <span class="unit-tag">in</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom: 18px;">
+        <label for="cmInput">Centimeters</label>
+        <div class="input-wrap">
+          <input id="cmInput" type="number" step="0.1" min="0" value="177.8" />
+          <span class="unit-tag">cm</span>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-label">Exact Conversion</div>
+        <div id="heightResult" class="result-value">5 ft 10 in = 177.8 cm</div>
+        <div id="heightSub" class="result-sub">1.78 meters · 70.0 inches total</div>
+      </div>
+
+      <div class="ref-title">Common Height Conversions</div>
+      <table>
+        <thead>
+          <tr><th>Feet &amp; Inches</th><th>Centimeters</th><th>Meters</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>5 ft 2 in</td><td>157.5 cm</td><td>1.57 m</td></tr>
+          <tr><td>5 ft 4 in</td><td>162.6 cm</td><td>1.63 m</td></tr>
+          <tr><td>5 ft 6 in</td><td>167.6 cm</td><td>1.68 m</td></tr>
+          <tr><td>5 ft 8 in</td><td>172.7 cm</td><td>1.73 m</td></tr>
+          <tr><td>5 ft 10 in</td><td>177.8 cm</td><td>1.78 m</td></tr>
+          <tr><td>6 ft 0 in</td><td>182.9 cm</td><td>1.83 m</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- TEMPERATURE CONVERTER -->
+    <section id="tab-temp" class="card">
+      <h2>Celsius to Fahrenheit Converter</h2>
+      <p class="card-desc">Type a temperature in either field to convert between °C and °F immediately.</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="cInput">Celsius</label>
+          <div class="input-wrap">
+            <input id="cInput" type="number" step="0.1" value="25" />
+            <span class="unit-tag">°C</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fInput">Fahrenheit</label>
+          <div class="input-wrap">
+            <input id="fInput" type="number" step="0.1" value="77" />
+            <span class="unit-tag">°F</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-label">Exact Conversion</div>
+        <div id="tempResult" class="result-value">25°C = 77°F</div>
+        <div id="tempSub" class="result-sub">Formula: (°C × 9/5) + 32 = °F</div>
+      </div>
+
+      <div class="ref-title">Common Temperature References</div>
+      <table>
+        <thead>
+          <tr><th>Reference Point</th><th>Celsius</th><th>Fahrenheit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Water Freezes</td><td>0°C</td><td>32°F</td></tr>
+          <tr><td>Cool Day</td><td>10°C</td><td>50°F</td></tr>
+          <tr><td>Room Temperature</td><td>22°C</td><td>71.6°F</td></tr>
+          <tr><td>Normal Body Temp</td><td>37°C</td><td>98.6°F</td></tr>
+          <tr><td>Hot Summer Day</td><td>40°C</td><td>104°F</td></tr>
+          <tr><td>Water Boils</td><td>100°C</td><td>212°F</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- BMI CALCULATOR -->
+    <section id="tab-bmi" class="card">
+      <h2>BMI Calculator (Body Mass Index)</h2>
+      <p class="card-desc">Check your Body Mass Index using either Metric (kg / cm) or US Imperial (lbs / ft &amp; in).</p>
+
+      <div class="mini-switch">
+        <button id="bmiMetricBtn" class="mini-btn active" type="button">Metric (kg / cm)</button>
+        <button id="bmiImperialBtn" class="mini-btn" type="button">Imperial (lbs / ft)</button>
+      </div>
+
+      <!-- Metric Inputs -->
+      <div id="bmiMetricFields" class="grid-2">
+        <div class="field">
+          <label for="bmiKg">Weight</label>
+          <div class="input-wrap">
+            <input id="bmiKg" type="number" step="0.1" min="1" value="70" />
+            <span class="unit-tag">kg</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="bmiCm">Height</label>
+          <div class="input-wrap">
+            <input id="bmiCm" type="number" step="0.1" min="1" value="175" />
+            <span class="unit-tag">cm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Imperial Inputs -->
+      <div id="bmiImperialFields" style="display: none;">
+        <div class="field" style="margin-bottom: 14px;">
+          <label for="bmiLbs">Weight</label>
+          <div class="input-wrap">
+            <input id="bmiLbs" type="number" step="0.1" min="1" value="154" />
+            <span class="unit-tag">lbs</span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="bmiFt">Height (Feet)</label>
+            <div class="input-wrap">
+              <input id="bmiFt" type="number" step="1" min="0" value="5" />
+              <span class="unit-tag">ft</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="bmiIn">Height (Inches)</label>
+            <div class="input-wrap">
+              <input id="bmiIn" type="number" step="0.1" min="0" value="9" />
+              <span class="unit-tag">in</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-label">Your BMI Result</div>
+        <div id="bmiValue" class="result-value">22.9</div>
+        <div id="bmiCategory" class="result-sub" style="color: #22c55e; font-weight: 600;">Normal weight (18.5 – 24.9)</div>
+
+        <div class="scale-wrap">
+          <div class="scale-bar">
+            <div class="seg-under" title="Underweight: < 18.5"></div>
+            <div class="seg-normal" title="Normal: 18.5 - 24.9"></div>
+            <div class="seg-over" title="Overweight: 25 - 29.9"></div>
+            <div class="seg-obese" title="Obese: 30+"></div>
+          </div>
+          <div class="scale-legend">
+            <span>Under (&lt;18.5)</span>
+            <span>Normal (18.5–24.9)</span>
+            <span>Over (25–29.9)</span>
+            <span>Obese (30+)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ref-title">WHO Adult BMI Categories</div>
+      <table>
+        <thead>
+          <tr><th>Category</th><th>BMI Range</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Underweight</td><td>Below 18.5</td></tr>
+          <tr><td>Normal weight</td><td>18.5 – 24.9</td></tr>
+          <tr><td>Overweight</td><td>25.0 – 29.9</td></tr>
+          <tr><td>Obese</td><td>30.0 and above</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      FastConvert runs 100% in your browser—no data is stored or sent anywhere.<br />
+      Note: BMI is a general screening tool for adults and does not account for muscle mass or body composition.
+    </footer>
+  </div>
+
+  <script>
+    // Tabs
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const cards = document.querySelectorAll(".card");
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach((b) => b.classList.remove("active"));
+        cards.forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // Height Converter
+    const ftInput = document.getElementById("ftInput");
+    const inInput = document.getElementById("inInput");
+    const cmInput = document.getElementById("cmInput");
+    const heightResult = document.getElementById("heightResult");
+    const heightSub = document.getElementById("heightSub");
+
+    function updateFromImperial() {
+      const ft = parseFloat(ftInput.value) || 0;
+      const inc = parseFloat(inInput.value) || 0;
+      const totalInches = ft * 12 + inc;
+      const cm = totalInches * 2.54;
+      cmInput.value = cm.toFixed(1);
+      heightResult.textContent = `${ft} ft ${inc} in = ${cm.toFixed(1)} cm`;
+      heightSub.textContent = `${(cm / 100).toFixed(2)} meters · ${totalInches.toFixed(1)} inches total`;
+    }
+
+    function updateFromCm() {
+      const cm = parseFloat(cmInput.value) || 0;
+      const totalInches = cm / 2.54;
+      let ft = Math.floor(totalInches / 12);
+      let inc = totalInches - ft * 12;
+      if (inc >= 11.95) {
+        ft += 1;
+        inc = 0;
+      }
+      ftInput.value = ft;
+      inInput.value = inc.toFixed(1);
+      heightResult.textContent = `${cm.toFixed(1)} cm = ${ft} ft ${inc.toFixed(1)} in`;
+      heightSub.textContent = `${(cm / 100).toFixed(2)} meters · ${totalInches.toFixed(1)} inches total`;
+    }
+
+    ftInput.addEventListener("input", updateFromImperial);
+    inInput.addEventListener("input", updateFromImperial);
+    cmInput.addEventListener("input", updateFromCm);
+
+    // Temperature Converter
+    const cInput = document.getElementById("cInput");
+    const fInput = document.getElementById("fInput");
+    const tempResult = document.getElementById("tempResult");
+    const tempSub = document.getElementById("tempSub");
+
+    function updateFromC() {
+      const c = parseFloat(cInput.value);
+      if (isNaN(c)) return;
+      const f = (c * 9) / 5 + 32;
+      fInput.value = f.toFixed(1).replace(/\.0$/, "");
+      tempResult.textContent = `${c}°C = ${f.toFixed(1).replace(/\.0$/, "")}°F`;
+      tempSub.textContent = `Formula: (${c} × 9/5) + 32 = ${f.toFixed(1).replace(/\.0$/, "")}°F`;
+    }
+
+    function updateFromF() {
+      const f = parseFloat(fInput.value);
+      if (isNaN(f)) return;
+      const c = ((f - 32) * 5) / 9;
+      cInput.value = c.toFixed(1).replace(/\.0$/, "");
+      tempResult.textContent = `${f}°F = ${c.toFixed(1).replace(/\.0$/, "")}°C`;
+      tempSub.textContent = `Formula: (${f} − 32) × 5/9 = ${c.toFixed(1).replace(/\.0$/, "")}°C`;
+    }
+
+    cInput.addEventListener("input", updateFromC);
+    fInput.addEventListener("input", updateFromF);
+
+    // BMI Calculator
+    const bmiMetricBtn = document.getElementById("bmiMetricBtn");
+    const bmiImperialBtn = document.getElementById("bmiImperialBtn");
+    const bmiMetricFields = document.getElementById("bmiMetricFields");
+    const bmiImperialFields = document.getElementById("bmiImperialFields");
+
+    const bmiKg = document.getElementById("bmiKg");
+    const bmiCm = document.getElementById("bmiCm");
+    const bmiLbs = document.getElementById("bmiLbs");
+    const bmiFt = document.getElementById("bmiFt");
+    const bmiIn = document.getElementById("bmiIn");
+    const bmiValue = document.getElementById("bmiValue");
+    const bmiCategory = document.getElementById("bmiCategory");
+
+    let bmiMode = "metric";
+
+    function calcBmi() {
+      let bmi = 0;
+      if (bmiMode === "metric") {
+        const kg = parseFloat(bmiKg.value);
+        const m = (parseFloat(bmiCm.value) || 0) / 100;
+        if (kg > 0 && m > 0) bmi = kg / (m * m);
+      } else {
+        const lbs = parseFloat(bmiLbs.value);
+        const totalIn = (parseFloat(bmiFt.value) || 0) * 12 + (parseFloat(bmiIn.value) || 0);
+        if (lbs > 0 && totalIn > 0) bmi = (703 * lbs) / (totalIn * totalIn);
+      }
+
+      if (!bmi || !isFinite(bmi)) {
+        bmiValue.textContent = "—";
+        bmiCategory.textContent = "Enter valid height and weight";
+        bmiCategory.style.color = "var(--muted)";
+        return;
+      }
+
+      bmiValue.textContent = bmi.toFixed(1);
+      if (bmi < 18.5) {
+        bmiCategory.textContent = "Underweight (below 18.5)";
+        bmiCategory.style.color = "var(--under)";
+      } else if (bmi < 25) {
+        bmiCategory.textContent = "Normal weight (18.5 – 24.9)";
+        bmiCategory.style.color = "var(--normal)";
+      } else if (bmi < 30) {
+        bmiCategory.textContent = "Overweight (25.0 – 29.9)";
+        bmiCategory.style.color = "var(--over)";
+      } else {
+        bmiCategory.textContent = "Obese (30.0 and above)";
+        bmiCategory.style.color = "var(--obese)";
+      }
+    }
+
+    bmiMetricBtn.addEventListener("click", () => {
+      bmiMode = "metric";
+      bmiMetricBtn.classList.add("active");
+      bmiImperialBtn.classList.remove("active");
+      bmiMetricFields.style.display = "grid";
+      bmiImperialFields.style.display = "none";
+      calcBmi();
+    });
+
+    bmiImperialBtn.addEventListener("click", () => {
+      bmiMode = "imperial";
+      bmiImperialBtn.classList.add("active");
+      bmiMetricBtn.classList.remove("active");
+      bmiMetricFields.style.display = "none";
+      bmiImperialFields.style.display = "block";
+      calcBmi();
+    });
+
+    [bmiKg, bmiCm, bmiLbs, bmiFt, bmiIn].forEach((el) => el.addEventListener("input", calcBmi));
+  </script>
+</body>
+</html>
